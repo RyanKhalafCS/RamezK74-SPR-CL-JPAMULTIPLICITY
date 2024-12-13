@@ -7,6 +7,7 @@ import Application.Repository.StudentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -58,7 +59,21 @@ public class StudentService {
      * @param classroom a persisted, existing classroom passed into this method
      */
     public void assignClassroomToStudent(long studentId, Classroom classroom){
-
+        Student student = studentRepository.getReferenceById(studentId);
+        List<Student> students = (classroom.getStudents() == null)? new ArrayList<Student>() : classroom.getStudents();
+        students.add(student);
+        classroom.setStudents(students);
+        
+        //studentRepository.save(student);
+        Optional<Classroom> classroomOptional = classroomRepository.findById(classroom.getId());
+        if(classroomOptional.isPresent()){
+            Classroom cr = classroomOptional.get();
+            classroomRepository.delete(cr);
+            List<Student> stds = cr.getStudents();//.add(student);
+            stds.add(student);
+            //cr.setId(studentId);
+            classroomRepository.saveAndFlush(cr);
+        }
     }
 
     /**
@@ -69,7 +84,13 @@ public class StudentService {
      * @return the Classroom of the student
      */
     public Classroom getClassroomOfStudent(long studentId){
+        Optional<Student> studentOptional = studentRepository.findById(studentId);
+        if(studentOptional.isPresent()){
+            Student s = studentOptional.get();
+            return s.getClassroom();
+        }
         return null;
+        //return Optional<>studentRepository.getReferenceById(studentId).getClassroom();
     }
 
     /**
@@ -79,6 +100,12 @@ public class StudentService {
      * @param studentId Id of a persisted, existing student entity
      */
     public void unassignClassroomOfStudent(long studentId){
-
+        Optional<Student> studentOptional = Optional.ofNullable(studentRepository.getReferenceById(studentId));
+        if(studentOptional.isPresent()){
+            Student temp = studentOptional.get();
+            temp.setClassroom(null);
+            studentRepository.save(temp);
+            //save new classroom too or?
+        }
     }
 }
