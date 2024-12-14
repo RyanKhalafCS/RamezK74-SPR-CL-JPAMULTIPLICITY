@@ -59,20 +59,11 @@ public class StudentService {
      * @param classroom a persisted, existing classroom passed into this method
      */
     public void assignClassroomToStudent(long studentId, Classroom classroom){
-        Student student = studentRepository.getReferenceById(studentId);
-        List<Student> students = (classroom.getStudents() == null)? new ArrayList<Student>() : classroom.getStudents();
-        students.add(student);
-        classroom.setStudents(students);
-        
-        //studentRepository.save(student);
-        Optional<Classroom> classroomOptional = classroomRepository.findById(classroom.getId());
-        if(classroomOptional.isPresent()){
-            Classroom cr = classroomOptional.get();
-            classroomRepository.delete(cr);
-            List<Student> stds = cr.getStudents();//.add(student);
-            stds.add(student);
-            //cr.setId(studentId);
-            classroomRepository.saveAndFlush(cr);
+        Optional<Student> studentOptional = studentRepository.findById(studentId);
+        if(studentOptional.isPresent()){
+            Student newStudent = studentOptional.get();
+            newStudent.setClassroom(classroom);
+            studentRepository.save(newStudent);
         }
     }
 
@@ -86,11 +77,10 @@ public class StudentService {
     public Classroom getClassroomOfStudent(long studentId){
         Optional<Student> studentOptional = studentRepository.findById(studentId);
         if(studentOptional.isPresent()){
-            Student s = studentOptional.get();
-            return s.getClassroom();
+            //Student s = studentOptional.get();
+            return studentOptional.get().getClassroom();
         }
         return null;
-        //return Optional<>studentRepository.getReferenceById(studentId).getClassroom();
     }
 
     /**
@@ -100,12 +90,11 @@ public class StudentService {
      * @param studentId Id of a persisted, existing student entity
      */
     public void unassignClassroomOfStudent(long studentId){
-        Optional<Student> studentOptional = Optional.ofNullable(studentRepository.getReferenceById(studentId));
+        Optional<Student> studentOptional = studentRepository.findById(studentId);
         if(studentOptional.isPresent()){
-            Student temp = studentOptional.get();
-            temp.setClassroom(null);
-            studentRepository.save(temp);
-            //save new classroom too or?
+            Student student = studentOptional.get();
+            student.setClassroom(null);
+            studentRepository.save(student);
         }
     }
 }
