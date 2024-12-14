@@ -77,7 +77,6 @@ public class StudentService {
     public Classroom getClassroomOfStudent(long studentId){
         Optional<Student> studentOptional = studentRepository.findById(studentId);
         if(studentOptional.isPresent()){
-            //Student s = studentOptional.get();
             return studentOptional.get().getClassroom();
         }
         return null;
